@@ -1,5 +1,7 @@
 # MediVault — Digital Health Record Management System
 
+[![CI](https://github.com/Silence91169/MediVault/actions/workflows/ci.yml/badge.svg)](https://github.com/Silence91169/MediVault/actions/workflows/ci.yml)
+
 > A secure, role-based web application for managing, sharing, and accessing medical records — putting patients in control of their own health data.
 
 ---
@@ -20,7 +22,8 @@
 12. [Additional Patterns](#additional-patterns)
 13. [Database Design](#database-design)
 14. [Getting Started](#getting-started)
-15. [Team Contributions](#team-contributions)
+15. [Verification](#verification)
+16. [Team Contributions](#team-contributions)
 
 ---
 
@@ -85,8 +88,8 @@ MediVault is a full-stack web application that provides:
 
 | Layer | Technology | Reason |
 |-------|-----------|--------|
-| **Frontend** | React + TypeScript | Component-based UI, strong typing reduces runtime errors, large ecosystem |
-| **Backend** | Node.js + Express (TypeScript) | Non-blocking I/O ideal for file upload/streaming; TypeScript enforces contracts across the codebase |
+| **Frontend** | React + JavaScript/JSX | Component-based UI with reusable role-specific views and a large ecosystem |
+| **Backend** | Node.js + Express (JavaScript) | Non-blocking I/O is well suited to API and file-upload workloads |
 | **Database** | MongoDB (Mongoose ODM) | Flexible document model suits varied medical record formats; Mongoose adds schema validation and discriminator support |
 | **Authentication** | JWT (JSON Web Tokens) | Stateless auth scales well; tokens carry role claims used by RBAC middleware |
 | **Password Security** | bcrypt | Industry-standard adaptive hashing; salt rounds protect against brute force and rainbow table attacks |
@@ -537,45 +540,64 @@ class AccessControl {
 
 ### Prerequisites
 
-- Node.js >= 18
+- Node.js 24 or 26
 - MongoDB (local or Atlas)
-- npm or yarn
+- npm
 
 ### Installation
 
 ```bash
 # Clone the repository
-git clone <repo-url>
-cd medivault
+git clone https://github.com/Silence91169/MediVault.git
+cd MediVault
 
-# Install backend dependencies
-cd src/backend
-npm install
-
-# Install frontend dependencies
-cd ../frontend
-npm install
+# Install the test harness, backend, and frontend dependencies
+npm ci
+npm --prefix backend ci
+npm --prefix frontend ci
 ```
 
 ### Running in Development
 
 ```bash
-# Start backend (from /backend)
-npm run dev
+# Start backend (from the repository root)
+npm --prefix backend run dev
 
-# Start frontend (from /frontend)
-npm run dev
+# Start frontend in another terminal
+npm --prefix frontend run dev
 ```
 
 ### Environment Variables
 
-Create a `.env` file in the `src/backend/` directory (never commit this file):
+Copy `backend/.env.example` to `backend/.env` and replace every placeholder. Never commit the resulting `.env` file.
 
 ```
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/medivault
 JWT_SECRET=your-secret-key-here
 ```
+
+### Verification
+
+The CI workflow runs the same reproducible checks used locally:
+
+```bash
+# Production dependency audit (root, backend, and frontend)
+npm run audit:prod
+
+# 37 unit tests and 14 API tests
+npm test
+
+# Frontend static checks and production build
+npm run lint
+npm run build
+
+# Install Chromium once, then run 5 browser tests
+npx playwright install chromium
+npm run test:e2e
+```
+
+These counts describe the current committed test suites; rely on the CI badge and run output for the latest result.
 
 ---
 

@@ -1,4 +1,4 @@
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 
 const emergencyRateLimiter = rateLimit({
   windowMs: 60 * 1000,

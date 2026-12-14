@@ -7,6 +7,9 @@
     "doc": "docs"
   },
   "scripts": {
+    "audit:prod": "npm audit --omit=dev --audit-level=high && npm --prefix backend audit --omit=dev --audit-level=high && npm --prefix frontend audit --omit=dev --audit-level=high",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
     "test": "npm run test:unit && npm run test:api",
     "test:unit": "cross-env NODE_ENV=test jest tests/unit",
     "test:api": "cross-env NODE_ENV=test mocha tests/api/**/*.test.js",
@@ -14,26 +17,28 @@
     "test:coverage": "cross-env NODE_ENV=test jest --coverage",
     "test:all": "npm run test:unit && npm run test:api && npm run test:e2e"
   },
+  "engines": {
+    "node": ">=24 <27"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Silence91169/SD-Capstone.git"
+    "url": "git+https://github.com/Silence91169/MediVault.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/Silence91169/SD-Capstone/issues"
+    "url": "https://github.com/Silence91169/MediVault/issues"
   },
-  "homepage": "https://github.com/Silence91169/SD-Capstone#readme",
+  "homepage": "https://github.com/Silence91169/MediVault#readme",
   "devDependencies": {
-    "@playwright/test": "^1.59.1",
+    "@playwright/test": "^1.66.0",
     "chai": "^4.5.0",
     "cross-env": "^10.1.0",
-    "jest": "^30.3.0",
-    "mocha": "^11.7.5",
-    "mongodb-memory-server": "^11.0.1",
-    "nodemon": "^3.1.14",
-    "playwright": "^1.59.1",
-    "supertest": "^7.2.2"
+    "jest": "^30.5.2",
+    "mocha": "^12.0.3",
+    "mongodb-memory-server": "^12.0.0",
+    "playwright": "^1.66.0",
+    "supertest": "^7.3.2"
   }
 }
