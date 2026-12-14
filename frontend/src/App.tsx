@@ -9,7 +9,6 @@ import UploadDocument from './pages/UploadDocument';
 import EmergencyAccess from './pages/EmergencyAccess';
 import PublicEmergencyProfile from './pages/PublicEmergencyProfile';
 import HealthAnalytics from './pages/HealthAnalytics';
-import './index.css';
 
 function App() {
   return (

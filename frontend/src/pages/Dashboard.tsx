@@ -1,17 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  TriangleAlert, FileText, ScanLine, Pill, ClipboardList, Share2,
+  ArrowRight, CalendarDays, ClipboardList, FileText, FolderOpen, Link2,
+  Pill, QrCode, ScanLine, Share2, ShieldCheck, Stethoscope, Users,
 } from 'lucide-react';
 import AppShell from '../components/AppShell';
+import VaultIllustration from '../components/VaultIllustration';
 import ShareModal from '../components/ShareModal';
 import LoadingSkeleton from '../components/ui/LoadingSkeleton';
 import EmptyState from '../components/ui/EmptyState';
 import Badge from '../components/ui/Badge';
 import type { User, MedicalRecord } from '../types';
 import { API_URL, apiFetch } from '../config/api';
-
-// ─── Types ───────────────────────────────────────────────────────────────────
+import '../styles/dashboard.css';
 
 interface EmergencyProfile {
   emergencyAccessEnabled: boolean;
@@ -50,89 +51,117 @@ const categoryConfig: Record<RecordCategory, { icon: React.ReactNode; bg: string
   other:        { icon: <FileText size={18} />,      bg: 'var(--blue-50)',   color: 'var(--blue)',   badge: 'blue',   label: 'Record' },
 };
 
-// ─── Stat Card ────────────────────────────────────────────────────────────────
-
-function StatCard({ label, value, sub, subGreen }: { label: string; value: string | number; sub?: string; subGreen?: boolean }) {
+function StatCard({ label, value, icon, tone }: {
+  label: string;
+  value: string | number;
+  icon: ReactNode;
+  tone: 'blue' | 'violet' | 'teal' | 'amber';
+}) {
   return (
-    <div style={{
-      background: 'white',
-      border: '0.5px solid var(--border)',
-      borderRadius: 'var(--radius-lg)',
-      padding: 16,
-    }}>
-      <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 500, marginBottom: 6 }}>{label}</div>
-      <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.5px' }}>{value}</div>
-      {sub && (
-        <div style={{ fontSize: 11, color: subGreen ? 'var(--green)' : 'var(--text-muted)', marginTop: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
-          {subGreen && <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--green)', display: 'inline-block' }} />}
-          {sub}
-        </div>
-      )}
+    <div className={`dashboard-stat dashboard-stat--${tone}`}>
+      <div className="dashboard-stat-icon" aria-hidden="true">{icon}</div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
 
-// ─── Doctor Dashboard ─────────────────────────────────────────────────────────
-
-function DoctorDashboard({ user, records, loading }: { user: User; records: MedicalRecord[]; loading: boolean }) {
+function RecordsPanel({ records, loading, onShareRecord }: {
+  records: MedicalRecord[];
+  loading: boolean;
+  onShareRecord?: (record: MedicalRecord) => void;
+}) {
+  const isDoctor = !onShareRecord;
   return (
-    <div>
-      <div style={{ display: 'grid', gap: 14, marginBottom: 20 }} className="stats-grid">
-        <StatCard label="Shared with me" value={records.length} sub="Documents" />
-        <StatCard label="Patients" value={new Set(records.map(r => r.user?.name)).size} sub="Active" />
-        <StatCard label="My role" value="Doctor" sub="Doctor account" subGreen />
-        <StatCard label="Account status" value="Active" sub="All systems OK" subGreen />
+    <section className="dashboard-panel dashboard-records" aria-labelledby="dashboard-records-title" aria-busy={loading}>
+      <div className="dashboard-panel-heading">
+        <h2 id="dashboard-records-title">{isDoctor ? 'Patient Records' : 'Recent records'}</h2>
+        <Link className="dashboard-text-link" to="/documents">View all <ArrowRight size={15} aria-hidden="true" /></Link>
       </div>
 
-      <div style={{ background: 'white', border: '0.5px solid var(--border)', borderRadius: 'var(--radius-xl)', overflow: 'hidden' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '0.5px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>Patient Records</span>
-          <Link to="/documents" style={{ fontSize: 12, color: 'var(--blue)', textDecoration: 'none', fontWeight: 600 }}>View all</Link>
+      {loading ? (
+        <div className="dashboard-record-skeletons" aria-hidden="true">
+          {Array.from({ length: isDoctor ? 3 : 4 }, (_, index) => (
+            <LoadingSkeleton key={index} height={46} radius={8} />
+          ))}
         </div>
-        {loading ? (
-          <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {[1, 2, 3].map(i => <LoadingSkeleton key={i} height={48} radius={8} />)}
+      ) : records.length === 0 ? (
+        <EmptyState
+          icon={<FolderOpen size={24} />}
+          title="No records yet"
+          subtitle={isDoctor ? 'Records shared by patients will appear here.' : 'Upload your first medical record to get started.'}
+          action={onShareRecord && <Link className="dashboard-record-action" to="/documents/upload">Upload record</Link>}
+        />
+      ) : (
+        <>
+          <div className="dashboard-record-columns" aria-hidden="true">
+            <span>File name</span>
+            <span>Category</span>
           </div>
-        ) : records.length === 0 ? (
-          <EmptyState icon={<FileText size={22} />} title="No records yet" subtitle="Records shared by patients will appear here." />
-        ) : (
-          records.slice(0, 5).map((record, i) => {
-            const cat = detectCategory(record.originalName);
-            const cfg = categoryConfig[cat];
-            return (
-              <div
-                key={record._id}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 14, padding: '13px 20px',
-                  borderBottom: i < records.length - 1 ? '0.5px solid #F1F5F9' : 'none',
-                  cursor: 'default',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.background = '#FAFBFC')}
-                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-              >
-                <div style={{ width: 38, height: 38, borderRadius: 10, background: cfg.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: cfg.color, flexShrink: 0 }}>
-                  {cfg.icon}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--navy-800)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {record.originalName}
+          <ul className="dashboard-record-list">
+            {records.slice(0, 5).map(record => {
+              const category = categoryConfig[detectCategory(record.originalName)];
+
+              return (
+                <li key={record._id} className="dashboard-record">
+                  <div className="dashboard-record-file">
+                    <div className="dashboard-record-icon" style={{ background: category.bg, color: category.color }} aria-hidden="true">
+                      {category.icon}
+                    </div>
+                    <div className="dashboard-record-detail">
+                      <p title={record.originalName}>{record.originalName}</p>
+                      <div className="dashboard-record-meta">
+                        {isDoctor && record.user?.name && `Patient: ${record.user.name} · `}
+                        {formatBytes(record.size)}
+                        {!isDoctor && ' · PDF'}
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                    {record.user?.name ? `Patient: ${record.user.name} · ` : ''}{formatBytes(record.size)}
-                  </div>
-                </div>
-                <Badge variant={cfg.badge} label={cfg.label} />
-                <Link to="/documents" style={{ color: 'var(--blue)', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>View</Link>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </div>
+                  <div className="dashboard-record-category"><Badge variant={category.badge} label={category.label} /></div>
+                  {onShareRecord ? (
+                    <button
+                      type="button"
+                      className="dashboard-record-action"
+                      onClick={() => onShareRecord(record)}
+                      title="Share this record"
+                      aria-label={`Share this record: ${record.originalName}`}
+                    >
+                      <Share2 size={15} aria-hidden="true" />
+                      <span>Share</span>
+                    </button>
+                  ) : (
+                    <Link className="dashboard-record-action" to="/documents">
+                      <span>View</span>
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+function EmergencyCard({ profile }: { profile: NonNullable<EmergencyProfile['emergencyProfile']> }) {
+  return (
+    <section className="dashboard-panel dashboard-emergency" aria-labelledby="dashboard-emergency-title">
+      <div className="dashboard-emergency-header">
+        <div className="dashboard-emergency-icon" aria-hidden="true"><QrCode size={23} /></div>
+        <span className="dashboard-emergency-status">Active</span>
+      </div>
+      <h2 id="dashboard-emergency-title">Emergency QR profile</h2>
+      <dl>
+        <div><dt>Blood group</dt><dd>{profile.bloodGroup || '—'}</dd></div>
+        {Boolean(profile.allergies?.length) && <div><dt>Allergies</dt><dd>{profile.allergies?.join(', ')}</dd></div>}
+        {profile.emergencyContacts?.[0] && <div><dt>Emergency contact</dt><dd>{profile.emergencyContacts[0].name}</dd></div>}
+      </dl>
+      <Link className="dashboard-text-link" to="/emergency-access">View QR <ArrowRight size={15} aria-hidden="true" /></Link>
+    </section>
+  );
+}
 
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null);
@@ -202,173 +231,56 @@ export default function Dashboard() {
     return <div className="loading-screen">Loading MediVault…</div>;
   }
 
+  const isDoctor = user.role === 'doctor';
+  const firstName = user.name.split(' ')[0];
   const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const emergencyProfile = !isDoctor && emergency?.emergencyAccessEnabled && emergency.emergencyProfile;
 
   return (
     <>
-      <AppShell
-        user={user}
-        onLogout={handleLogout}
-        pageTitle={user.role === 'doctor' ? `Welcome, Dr. ${user.name.split(' ')[0]}` : `Welcome, ${user.name.split(' ')[0]}`}
-        pageSubtitle={todayStr}
-      >
-        {error && <div className="error-banner">{error}</div>}
+      <AppShell user={user} onLogout={handleLogout} pageTitle="Dashboard">
+        <div className="dashboard">
+          {error && <div className="error-banner" role="alert">{error}</div>}
 
-        {user.role === 'doctor' ? (
-          <DoctorDashboard user={user} records={records} loading={loading} />
-        ) : (
-          <PatientDashboard
-            records={records}
-            emergency={emergency}
-            loading={loading}
-            summary={summary}
-            onShareRecord={setShareRecord}
-          />
-        )}
+          <section className="dashboard-hero vault-hero" aria-labelledby="dashboard-welcome">
+            <div className="dashboard-hero-copy">
+              <p className="dashboard-date"><CalendarDays size={16} aria-hidden="true" />{todayStr}</p>
+              <h1 id="dashboard-welcome">Welcome, {isDoctor ? `Dr. ${firstName}` : firstName}</h1>
+              <p className="dashboard-intro">
+                {isDoctor ? 'Review the medical records your patients have shared with you.' : 'Keep track of your records, shared access, and consultations.'}
+              </p>
+            </div>
+            <VaultIllustration isDoctor={isDoctor} />
+          </section>
+
+          <dl className="dashboard-stats" aria-label={isDoctor ? 'Practice overview' : 'Health records overview'}>
+            {isDoctor ? (
+              <>
+                <StatCard label="Shared with me" value={records.length} icon={<FolderOpen size={20} />} tone="blue" />
+                <StatCard label="Patients" value={new Set(records.map(record => record.user?.name)).size} icon={<Users size={20} />} tone="violet" />
+                <StatCard label="My role" value="Doctor" icon={<Stethoscope size={20} />} tone="teal" />
+                <StatCard label="Account status" value="Active" icon={<ShieldCheck size={20} />} tone="amber" />
+              </>
+            ) : (
+              <>
+                <StatCard label="Total records" value={records.length} icon={<FolderOpen size={20} />} tone="blue" />
+                <StatCard label="Active share links" value={summary.activeShares} icon={<Link2 size={20} />} tone="violet" />
+                <StatCard label="Doctors with access" value={summary.doctors} icon={<Stethoscope size={20} />} tone="teal" />
+                <StatCard label="Consultations" value={summary.consultations} icon={<CalendarDays size={20} />} tone="amber" />
+              </>
+            )}
+          </dl>
+
+          <div className={`dashboard-detail-grid${emergencyProfile ? ' dashboard-detail-grid--split' : ''}`}>
+            <RecordsPanel records={records} loading={loading} onShareRecord={isDoctor ? undefined : setShareRecord} />
+            {emergencyProfile && <EmergencyCard profile={emergencyProfile} />}
+          </div>
+        </div>
       </AppShell>
 
       {shareRecord && (
         <ShareModal record={shareRecord} onClose={() => setShareRecord(null)} />
       )}
     </>
-  );
-}
-
-// ─── Patient Dashboard ─────────────────────────────────────────────────────────
-
-function PatientDashboard({
-  records,
-  emergency,
-  loading,
-  onShareRecord,
-  summary,
-}: {
-  records: MedicalRecord[];
-  emergency: EmergencyProfile | null;
-  loading: boolean;
-  onShareRecord: (r: MedicalRecord) => void;
-  summary: { activeShares: number; doctors: number; consultations: number };
-}) {
-  const emergencyActive = emergency?.emergencyAccessEnabled;
-  const ep = emergency?.emergencyProfile;
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Emergency Banner */}
-      {emergencyActive && ep && (
-        <div style={{
-          background: 'var(--orange-50)',
-          border: '0.5px solid var(--orange-200)',
-          borderRadius: 'var(--radius-xl)',
-          padding: 20,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 20,
-        }}>
-          <div style={{
-            width: 48, height: 48, background: '#FFEDD5', borderRadius: 12,
-            display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-          }}>
-            <TriangleAlert size={24} color="#EA580C" />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--orange-800)', marginBottom: 3 }}>
-              Emergency QR profile active
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--orange-700)', lineHeight: 1.5 }}>
-              Blood group: <strong>{ep.bloodGroup || '—'}</strong>
-              {ep.allergies && ep.allergies.length > 0 && ` · Allergies: ${ep.allergies.join(', ')}`}
-              {ep.emergencyContacts && ep.emergencyContacts.length > 0 && ` · Emergency contact: ${ep.emergencyContacts[0].name}`}
-            </div>
-          </div>
-          <div style={{
-            width: 60, height: 60, border: '2px solid var(--orange-200)',
-            borderRadius: 10, background: 'white', flexShrink: 0,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 10, color: 'var(--text-muted)', textAlign: 'center',
-          }}>
-            <Link to="/emergency-access">View QR</Link>
-          </div>
-        </div>
-      )}
-
-      {/* Stats */}
-      <div className="stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
-        <StatCard label="Total records" value={records.length} sub="Medical files" />
-        <StatCard label="Active share links" value={summary.activeShares} sub="Shared documents" />
-        <StatCard label="Doctors with access" value={summary.doctors} sub="Current access" />
-        <StatCard label="Consultations" value={summary.consultations} sub="Appointments" />
-      </div>
-
-      {/* Recent Records */}
-      <div style={{ background: 'white', border: '0.5px solid var(--border)', borderRadius: 'var(--radius-xl)', overflow: 'hidden' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '0.5px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>Recent records</span>
-          <Link to="/documents" style={{ fontSize: 12, color: 'var(--blue)', textDecoration: 'none', fontWeight: 600 }}>View all</Link>
-        </div>
-
-        {loading ? (
-          <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {[1, 2, 3, 4].map(i => <LoadingSkeleton key={i} height={52} radius={8} />)}
-          </div>
-        ) : records.length === 0 ? (
-          <EmptyState
-            icon={<FileText size={22} />}
-            title="No records yet"
-            subtitle="Upload your first medical record to get started."
-            action={
-              <Link to="/documents/upload" style={{ fontSize: 13, fontWeight: 600, color: 'var(--blue)', textDecoration: 'none', padding: '8px 16px', background: 'var(--blue-50)', borderRadius: 8 }}>
-                Upload record
-              </Link>
-            }
-          />
-        ) : (
-          records.slice(0, 5).map((record, i) => {
-            const cat = detectCategory(record.originalName);
-            const cfg = categoryConfig[cat];
-            return (
-              <div
-                key={record._id}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 14, padding: '13px 20px',
-                  borderBottom: i < Math.min(records.length, 5) - 1 ? '0.5px solid #F1F5F9' : 'none',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.background = '#FAFBFC')}
-                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-              >
-                <div style={{ width: 38, height: 38, borderRadius: 10, background: cfg.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: cfg.color, flexShrink: 0 }}>
-                  {cfg.icon}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#1E293B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {record.originalName}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                    {cfg.label} · {formatBytes(record.size)} · PDF
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                  <Badge variant={cfg.badge} label={cfg.label} />
-                  <button
-                    onClick={() => onShareRecord(record)}
-                    title="Share this record"
-                    style={{
-                      width: 28, height: 28, border: '0.5px solid var(--border)', borderRadius: 6,
-                      background: 'white', cursor: 'pointer', display: 'flex',
-                      alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)',
-                      transition: 'border-color 0.15s, color 0.15s',
-                    }}
-                    onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--blue-200)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--blue)'; }}
-                    onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)'; (e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)'; }}
-                  >
-                    <Share2 size={13} />
-                  </button>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Activity } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import AnalyticsScoreHero from '../components/AnalyticsScoreHero';
 import AnalyticsCharts from '../components/AnalyticsCharts';
@@ -374,6 +375,7 @@ export default function HealthAnalytics() {
       user={user}
       onLogout={handleLogout}
       pageTitle="Health Analytics"
+      pageIcon={<Activity size={28} />}
       pageSubtitle="Track trends, monitor risk indicators, and improve your health"
     >
 

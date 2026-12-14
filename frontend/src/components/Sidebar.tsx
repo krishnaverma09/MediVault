@@ -3,6 +3,7 @@ import {
   LayoutDashboard, FileText, Share2, Heart, ClipboardList,
   QrCode, X, LogOut, FolderOpen, Activity,
 } from 'lucide-react';
+import Brand from './Brand';
 import type { User } from '../types';
 
 interface SidebarProps {
@@ -39,15 +40,11 @@ const doctorNav = [
 export default function Sidebar({ user, onLogout, open = true, onClose }: SidebarProps) {
   const isDoctor = user.role === 'doctor';
   const navItems = isDoctor ? doctorNav : patientNav;
-  const sidebarBg = isDoctor ? '#064E3B' : 'var(--navy)';
-  const activeBg  = isDoctor ? '#059669'  : 'var(--blue)';
-  const logoIconBg = isDoctor ? '#059669' : 'var(--blue)';
-
   return (
     <>
       <aside
         className={`sidebar${open ? ' open' : ''}`}
-        style={{ background: sidebarBg }}
+        id="portal-sidebar"
       >
         {/* Close button (mobile) */}
         {onClose && (
@@ -56,19 +53,8 @@ export default function Sidebar({ user, onLogout, open = true, onClose }: Sideba
           </button>
         )}
 
-        {/* Logo */}
-        <div className="sidebar-logo-area">
-          <div className="sidebar-logo-icon" style={{ background: logoIconBg }}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <rect x="5.5" y="1" width="5" height="14" rx="2" fill="white" />
-              <rect x="1" y="5.5" width="14" height="5" rx="2" fill="white" />
-            </svg>
-          </div>
-          <span className="sidebar-logo-text">MediVault</span>
-        </div>
-
-        {/* Nav */}
-        <nav className="sidebar-nav">
+        <div className="sidebar-logo-area"><Brand /></div>
+        <nav className="sidebar-nav" aria-label={isDoctor ? 'Doctor navigation' : 'Patient navigation'}>
           {navItems.map((item, i) => {
             if ('label' in item && !('path' in item)) {
               return (
@@ -85,7 +71,6 @@ export default function Sidebar({ user, onLogout, open = true, onClose }: Sideba
                 className={({ isActive }) =>
                   `sidebar-nav-item${isActive ? ' active' : ''}${nav.emergency && !isActive ? ' emergency-item' : ''}`
                 }
-                style={({ isActive }) => isActive ? { background: activeBg, color: 'white' } : undefined}
               >
                 {nav.icon}
                 {nav.label}
@@ -98,8 +83,7 @@ export default function Sidebar({ user, onLogout, open = true, onClose }: Sideba
         <div>
           <button
             onClick={onLogout}
-            className="sidebar-nav-item"
-            style={{ margin: '0 8px 4px', width: 'calc(100% - 16px)', color: 'rgba(255,255,255,0.4)' }}
+            className="sidebar-nav-item sidebar-logout"
           >
             <LogOut size={15} />
             Logout
@@ -118,7 +102,6 @@ export default function Sidebar({ user, onLogout, open = true, onClose }: Sideba
       {onClose && (
         <div
           className="sidebar-backdrop"
-          style={{ display: open ? 'block' : 'none' }}
           onClick={onClose}
         />
       )}

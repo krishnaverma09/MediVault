@@ -33,14 +33,14 @@ export default function EmergencyQRCodeCard({
         )}
       </div>
 
-      <p style={{ color: 'var(--muted)', fontSize: 13, marginBottom: 12 }}>
+      <p style={{ color: 'var(--text-muted)', fontSize: 13, marginBottom: 12 }}>
         Public access is currently <strong>{accessEnabled ? 'enabled' : 'disabled'}</strong>.
       </p>
 
       {publicUrl && (
         <p
           style={{
-            color: 'var(--muted)',
+            color: 'var(--text-muted)',
             fontSize: 12,
             lineHeight: 1.5,
             marginBottom: 14,

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { UploadCloud } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import type { User, Doctor } from '../types';
 import { API_URL, apiFetch } from '../config/api';
@@ -124,15 +125,16 @@ export default function UploadDocument() {
       user={user}
       onLogout={handleLogout}
       pageTitle="Upload Document"
+      pageIcon={<UploadCloud size={28} />}
       pageSubtitle="Securely upload and share your medical documents"
     >
-        <div style={{ maxWidth: 600 }}>
+        <div className="upload-page">
           {error && <div className="error-banner">{error}</div>}
           <div className="card">
-            <p className="card-title">Upload &amp; Share Document</p>
-            <form onSubmit={handleUploadAndShare} className="upload-form">
-              <div className="form-group">
-                <label>Upload File</label>
+            <h2 className="card-title">Upload &amp; Share Document</h2>
+            <form onSubmit={handleUploadAndShare} className="upload-form document-upload-form">
+              <div className="form-group upload-wide">
+                <label htmlFor="fileInputDocs">Upload File</label>
                 <input
                   type="file"
                   id="fileInputDocs"
@@ -143,9 +145,10 @@ export default function UploadDocument() {
               </div>
 
               <div className="form-group">
-                <label>Document Title</label>
+                <label htmlFor="upload-title">Document Title</label>
                 <input
                   type="text"
+                  id="upload-title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
@@ -154,8 +157,8 @@ export default function UploadDocument() {
               </div>
 
               <div className="form-group">
-                <label>Document Type</label>
-                <select value={documentType} onChange={(e) => setDocumentType(e.target.value)} required>
+                <label htmlFor="upload-type">Document Type</label>
+                <select id="upload-type" value={documentType} onChange={(e) => setDocumentType(e.target.value)} required>
                   <option value="Report">Report</option>
                   <option value="Prescription">Prescription</option>
                   <option value="Scan">Scan</option>
@@ -164,19 +167,20 @@ export default function UploadDocument() {
                 </select>
               </div>
 
-              <div className="form-group">
-                <label>Description (Optional)</label>
+              <div className="form-group upload-wide">
+                <label htmlFor="upload-description">Description (Optional)</label>
                 <input
                   type="text"
+                  id="upload-description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Short notes about the file"
                 />
               </div>
 
-              <div className="form-group">
-                <label>Share With Doctors (Ctrl/Cmd+Click for multiple)</label>
-                <select multiple value={selectedDoctors} onChange={handleDoctorSelect}>
+              <div className="form-group upload-wide">
+                <label htmlFor="upload-doctors">Share With Doctors (Ctrl/Cmd+Click for multiple)</label>
+                <select multiple id="upload-doctors" value={selectedDoctors} onChange={handleDoctorSelect}>
                   {doctors.map((doc) => (
                     <option key={doc._id} value={doc._id}>
                       Dr. {doc.name}
@@ -187,8 +191,8 @@ export default function UploadDocument() {
               </div>
 
               <div className="form-group">
-                <label>Permission Level</label>
-                <select value={permission} onChange={(e) => setPermission(e.target.value)}>
+                <label htmlFor="upload-permission">Permission Level</label>
+                <select id="upload-permission" value={permission} onChange={(e) => setPermission(e.target.value)}>
                   <option value="VIEW">View Only</option>
                   <option value="DOWNLOAD">View + Download</option>
 
@@ -196,8 +200,8 @@ export default function UploadDocument() {
               </div>
 
               <div className="form-group">
-                <label>Expiry Time</label>
-                <select value={expiry} onChange={(e) => setExpiry(e.target.value)}>
+                <label htmlFor="upload-expiry">Expiry Time</label>
+                <select id="upload-expiry" value={expiry} onChange={(e) => setExpiry(e.target.value)}>
                   <option value="1H">1 Hour</option>
                   <option value="24H">24 Hours</option>
                   <option value="7D">7 Days</option>
@@ -205,7 +209,7 @@ export default function UploadDocument() {
                 </select>
               </div>
 
-              <button type="submit" className="btn-primary" disabled={uploading}>
+              <button type="submit" className="btn-primary upload-wide" disabled={uploading}>
                 {uploading ? 'Processing…' : 'Upload & Share'}
               </button>
             </form>

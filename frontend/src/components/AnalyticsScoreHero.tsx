@@ -15,12 +15,12 @@ export default function AnalyticsScoreHero({
   const ringAngle = normalizedScore * 3.6;
 
   return (
-    <div className="card analytics-hero-card">
+    <div className="card analytics-hero-card vault-hero">
       <div className="analytics-score-wrap">
         <div
           className="analytics-score-ring"
           style={{
-            background: `conic-gradient(#22c55e 0deg ${ringAngle}deg, #e5e7eb ${ringAngle}deg 360deg)`,
+            background: `conic-gradient(var(--vault-file-light) 0deg ${ringAngle}deg, var(--vault-orbit) ${ringAngle}deg 360deg)`,
           }}
         >
           <div className="analytics-score-core">

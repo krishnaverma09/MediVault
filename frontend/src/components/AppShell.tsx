@@ -8,37 +8,41 @@ interface AppShellProps {
   onLogout: () => void;
   pageTitle: string;
   pageSubtitle?: string;
+  pageIcon?: ReactNode;
   children: ReactNode;
 }
 
-export default function AppShell({ user, onLogout, pageTitle, pageSubtitle, children }: AppShellProps) {
+export default function AppShell({ user, onLogout, pageTitle, pageSubtitle, pageIcon, children }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const isDoctor = user.role === 'doctor';
 
   return (
-    <div className="app-shell">
+    <div className={isDoctor ? 'app-shell theme-doctor' : 'app-shell'}>
       <Sidebar
         user={user}
         onLogout={onLogout}
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
-      {/* Mobile backdrop rendered inside shell for z-index stacking */}
-      {sidebarOpen && (
-        <div
-          style={{
-            display: 'none',
-          }}
-        />
-      )}
       <div className="app-content">
         <TopBar
-          isDoctor={user.role === "doctor"}
-          title={pageTitle}
-          subtitle={pageSubtitle}
+          isDoctor={isDoctor}
+          menuOpen={sidebarOpen}
           onMenuToggle={() => setSidebarOpen(s => !s)}
         />
-        <main className="app-main">
-          {children}
+        <main className="app-main" aria-label={pageSubtitle ? undefined : pageTitle}>
+          <div className="app-page">
+            {pageSubtitle && (
+              <header className="portal-heading">
+                <div>
+                  <h1>{pageTitle}</h1>
+                  <p>{pageSubtitle}</p>
+                </div>
+                {pageIcon && <div className="portal-heading-icon" aria-hidden="true">{pageIcon}</div>}
+              </header>
+            )}
+            {children}
+          </div>
         </main>
       </div>
     </div>

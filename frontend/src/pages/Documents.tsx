@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Download, FileText, FolderOpen, Inbox, Plus } from 'lucide-react';
 import ShareModal from '../components/ShareModal';
 import AppShell from '../components/AppShell';
 import type { User, MedicalDocument, ShareDocument } from '../types';
@@ -96,99 +97,83 @@ export default function Documents() {
 
   if (loading || !user) return <div className="loading-screen">Loading Documents…</div>;
 
+  const isDoctor = user.role === 'doctor';
   return (
     <AppShell
       user={user}
       onLogout={handleLogout}
-      pageTitle="Documents"
-      pageSubtitle={user.role === 'doctor' ? 'Documents shared with you by patients' : 'Your uploaded medical documents'}
+      pageTitle={isDoctor ? 'Shared Records' : 'My Records'}
+      pageIcon={isDoctor ? <Inbox size={28} /> : <FolderOpen size={28} />}
+      pageSubtitle={isDoctor ? 'Documents shared with you by patients' : 'Your uploaded medical documents'}
     >
-        {error && <div className="error-banner">{error}</div>}
+      {error && <div className="error-banner" role="alert">{error}</div>}
 
-        {user.role !== 'doctor' ? (
-          <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>
-                My Uploaded Documents
-              </span>
-              <button className="btn-outline" onClick={() => navigate('/documents/upload')}>
-                + Upload New
-              </button>
-            </div>
-            <div className="card">
-              {myDocs.length === 0 ? (
-                <p className="no-data">You haven't uploaded any documents yet.</p>
-              ) : (
-                <ul className="records-list">
-                  {myDocs.map((doc) => (
-                    <li key={doc._id} className="record-item" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
-                      <div className="record-info" style={{ flex: 1 }}>
-                        <strong>{doc.title}</strong>
-                        <span style={{ color: '#a855f7', fontWeight: 500 }}>{doc.documentType}</span>
-                        {doc.description && <span>{doc.description}</span>}
-                        <span>Uploaded {new Date(doc.createdAt).toLocaleString()}</span>
-                      </div>
-                      <button className="btn-link" onClick={() => setShareDoc(doc)}>Share / Manage access</button>
-                      <button onClick={() => viewPatientDoc(doc._id)} className="btn-link">View</button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </>
-        ) : (
-          <div className="card">
-            <p className="card-title">Shared Documents (Secure Inbox)</p>
-            {sharedDocs.length === 0 ? (
-              <p className="no-data">No documents have been shared with you.</p>
-            ) : (
-              <ul className="records-list">
-                {sharedDocs.map((share) => (
-                  <li
-                    key={share.shareId}
-                    className="record-item"
-                    style={{ flexWrap: 'wrap', gap: 12, alignItems: 'flex-start' }}
-                  >
-                    <div className="record-info" style={{ flex: 1 }}>
-                      <strong>{share.document?.title || 'Untitled Document'}</strong>
-                      <span style={{ color: '#a855f7', fontWeight: 500 }}>
-                        {share.document?.documentType || 'Report'}
-                      </span>
+      <section className="card records-card" aria-labelledby="documents-list-title">
+        <div className="records-card-heading">
+          <h2 id="documents-list-title">{isDoctor ? 'Shared Documents (Secure Inbox)' : 'My Uploaded Documents'}</h2>
+          {!isDoctor && (
+            <button className="btn-outline" type="button" onClick={() => navigate('/documents/upload')}>
+              <Plus size={16} aria-hidden="true" /> Upload New
+            </button>
+          )}
+        </div>
+        {isDoctor ? (
+          sharedDocs.length === 0 ? (
+            <p className="no-data">No documents have been shared with you.</p>
+          ) : (
+            <ul className="records-list">
+              {sharedDocs.map(share => (
+                <li key={share.shareId} className="record-item document-row">
+                  <div className="document-detail">
+                    <div className="document-icon" aria-hidden="true"><FileText size={19} /></div>
+                    <div className="record-info">
+                      <strong title={share.document?.title}>{share.document?.title || 'Untitled Document'}</strong>
+                      <span className="document-type">{share.document?.documentType || 'Report'}</span>
+                      <span>Patient: {share.patient?.name} ({share.patient?.email})</span>
+                      {share.document?.description && <span>Notes: {share.document.description}</span>}
                       <span>
-                        Patient: {share.patient?.name} ({share.patient?.email})
-                      </span>
-                      {share.document?.description && (
-                        <span>Notes: {share.document.description}</span>
-                      )}
-                      <span>
-                        Shared {new Date(share.sharedAt).toLocaleString()} &bull; Permission:{' '}
-                        <strong>{share.permission}</strong>
-                        {share.expiresAt &&
-                          ` · Expires ${new Date(share.expiresAt).toLocaleString()}`}
+                        Shared {new Date(share.sharedAt).toLocaleString()} &bull; Permission: <b>{share.permission}</b>
+                        {share.expiresAt && ` · Expires ${new Date(share.expiresAt).toLocaleString()}`}
                       </span>
                     </div>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignSelf: 'center' }}>
-                      <button
-                        className="btn-link"
-                        onClick={() => viewDoctorDoc(share.shareId)}
-                      >
-                        View
+                  </div>
+                  <div className="record-actions">
+                    <button type="button" className="btn-link" onClick={() => viewDoctorDoc(share.shareId)}>View</button>
+                    {(share.permission === 'DOWNLOAD' || share.permission === 'FULL_ACCESS') && (
+                      <button type="button" className="btn-sm btn-blue" onClick={() => downloadDoc(share.shareId)}>
+                        <Download size={15} aria-hidden="true" /> Download
                       </button>
-                      {(share.permission === 'DOWNLOAD' || share.permission === 'FULL_ACCESS') && (
-                        <button
-                          className="btn-sm btn-success"
-                          onClick={() => downloadDoc(share.shareId)}
-                        >
-                          Download
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : myDocs.length === 0 ? (
+          <p className="no-data">You haven't uploaded any documents yet.</p>
+        ) : (
+          <ul className="records-list">
+            {myDocs.map(doc => (
+              <li key={doc._id} className="record-item document-row">
+                <div className="document-detail">
+                  <div className="document-icon" aria-hidden="true"><FileText size={19} /></div>
+                  <div className="record-info">
+                    <strong title={doc.title}>{doc.title}</strong>
+                    <span className="document-type">{doc.documentType}</span>
+                    {doc.description && <span>{doc.description}</span>}
+                    <span>Uploaded {new Date(doc.createdAt).toLocaleString()}</span>
+                  </div>
+                </div>
+                <div className="record-actions">
+                  <button type="button" className="btn-link" onClick={() => setShareDoc(doc)}>Share / Manage access</button>
+                  <button type="button" className="btn-link" onClick={() => viewPatientDoc(doc._id)}>View</button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
+      </section>
+
       {shareDoc && <ShareModal record={{ ...shareDoc, originalName: shareDoc.title, size: 0 }} onClose={() => setShareDoc(null)} />}
     </AppShell>
   );

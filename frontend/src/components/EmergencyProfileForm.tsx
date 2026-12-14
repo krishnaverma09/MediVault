@@ -118,7 +118,7 @@ export default function EmergencyProfileForm({ profile, saving, onChange, onSubm
         <label>Emergency Contacts</label>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {profile.emergencyContacts.length === 0 && (
-            <p style={{ color: 'var(--muted)', fontSize: 13 }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>
               Add at least one emergency contact if possible.
             </p>
           )}

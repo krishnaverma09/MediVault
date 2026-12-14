@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CalendarDays } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import type { User, Appointment, Doctor } from '../types';
 import { API_URL, apiFetch } from '../config/api';
@@ -178,19 +179,20 @@ export default function Appointments() {
       user={user}
       onLogout={handleLogout}
       pageTitle="Appointments"
+      pageIcon={<CalendarDays size={28} />}
       pageSubtitle={user.role === 'doctor' ? 'Review and manage incoming requests' : 'Book and track your appointments'}
     >
       {error && <div className="error-banner">{error}</div>}
 
-      <div className="grid-2">
+      <div className={user.role === 'doctor' ? 'appointment-layout' : 'grid-2 appointment-layout'}>
         {user.role !== 'doctor' && (
           <div className="col">
             <div className="card">
-              <p className="card-title">Book an Appointment</p>
+              <h2 className="card-title">Book an Appointment</h2>
               <form onSubmit={handleBookAppointment} className="upload-form">
                 <div className="form-group">
-                  <label>Select Doctor</label>
-                  <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)} required>
+                  <label htmlFor="book-doctor">Select Doctor</label>
+                  <select id="book-doctor" value={doctorId} onChange={(e) => setDoctorId(e.target.value)} required>
                     <option value="">— Choose Doctor —</option>
                     {doctors.map((doc) => (
                       <option key={doc._id} value={doc._id}>
@@ -200,9 +202,10 @@ export default function Appointments() {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label>Date</label>
+                  <label htmlFor="book-date">Date</label>
                   <input
                     type="date"
+                    id="book-date"
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                     required
@@ -210,18 +213,20 @@ export default function Appointments() {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Time</label>
+                  <label htmlFor="book-time">Time</label>
                   <input
                     type="time"
+                    id="book-time"
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
                     required
                   />
                 </div>
                 <div className="form-group">
-                  <label>Reason</label>
+                  <label htmlFor="book-reason">Reason</label>
                   <input
                     type="text"
+                    id="book-reason"
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="e.g., Routine Checkup"
@@ -236,14 +241,11 @@ export default function Appointments() {
           </div>
         )}
 
-        <div
-          className="col"
-          style={user.role === 'doctor' ? { gridColumn: '1 / -1' } : {}}
-        >
+        <div className="col">
           <div className="card">
-            <p className="card-title">
+            <h2 className="card-title">
               {user.role === 'doctor' ? 'Appointment Requests' : 'My Appointments'}
-            </p>
+            </h2>
             {appointments.length === 0 ? (
               <p className="no-data">No appointments found.</p>
             ) : (
@@ -251,11 +253,10 @@ export default function Appointments() {
                 {appointments.map((apt) => (
                   <li
                     key={apt._id}
-                    className="record-item"
-                    style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}
+                    className="record-item appointment-row"
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'flex-start' }}>
-                      <div className="record-info" style={{ flex: 1 }}>
+                    <div className="appointment-detail">
+                      <div className="record-info">
                         <strong>
                           {user.role === 'doctor'
                             ? `Patient: ${apt.patientId?.name || 'Unknown'}`
@@ -274,7 +275,7 @@ export default function Appointments() {
                       <span className={statusBadge(apt.status)}>{apt.status}</span>
                     </div>
 
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <div className="record-actions">
                       {user.role === 'doctor' && apt.status === 'Pending' && (
                         <>
                           <button

@@ -1,0 +1,117 @@
+.vault-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  width: min(40%, 440px);
+  place-items: center;
+  pointer-events: none;
+}
+
+.vault-orbit {
+  position: absolute;
+  width: 220px;
+  aspect-ratio: 1;
+  border: 1px solid var(--vault-orbit);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px var(--vault-orbit-faint), 0 0 0 58px var(--vault-orbit-softer), 0 0 0 90px var(--vault-orbit-edge);
+}
+
+.vault-orbit::before,
+.vault-orbit::after {
+  position: absolute;
+  width: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--vault-dot);
+  box-shadow: 0 0 16px var(--vault-dot);
+  content: "";
+}
+
+.vault-orbit::before {
+  top: 19%;
+  left: 9%;
+}
+
+.vault-orbit::after {
+  right: 4%;
+  bottom: 24%;
+}
+
+.vault-file {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  width: 108px;
+  height: 132px;
+  padding: 20px 16px;
+  border: 1px solid #9ac5ffbc;
+  border-radius: 15px;
+  background: linear-gradient(145deg, var(--vault-file-light), var(--vault-file-dark) 80%);
+  box-shadow: 10px 12px 0 -1px #2b508a, 10px 12px 0 #86b3f077, 0 14px 24px #10274e77;
+  transform: translate(-8px, -6px) rotate(-13deg);
+}
+
+.vault-file-tab {
+  width: 28px;
+  height: 18px;
+  margin-bottom: 6px;
+  border-radius: 5px;
+  background: #e8f2ff;
+}
+
+.vault-file span {
+  width: 86%;
+  height: 3px;
+  border-radius: 2px;
+  background: #e4efffb0;
+}
+
+.vault-file span:last-child {
+  width: 52%;
+}
+
+.vault-shield {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 64px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #9ac5ffad;
+  border-radius: 17px;
+  background: var(--vault-shield);
+  box-shadow: 0 7px 18px #10274e80;
+  color: #e2efff;
+  transform: translate(20px, 4px) rotate(9deg);
+}
+
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.brand-icon {
+  display: grid;
+  width: 36px;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--brand-fill);
+  color: white;
+}
+
+.vault-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 95% 105%, var(--vault-glow), transparent 67%), var(--vault-base);
+  color: white;
+}

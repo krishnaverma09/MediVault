@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { QrCode } from 'lucide-react';
 import AppShell from '../components/AppShell';
 import EmergencyProfileForm from '../components/EmergencyProfileForm';
 import EmergencyQRCodeCard from '../components/EmergencyQRCodeCard';
@@ -276,14 +277,9 @@ export default function EmergencyAccess() {
       user={user}
       onLogout={handleLogout}
       pageTitle="Emergency Access"
+      pageIcon={<QrCode size={28} />}
       pageSubtitle="Create a secure QR code for life-saving emergency access"
     >
-        <div className="page-header" style={{ marginBottom: 0 }}>
-          <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>
-            Create a limited emergency profile and secure QR code for life-saving access.
-          </p>
-        </div>
-
         {error && <div className="error-banner">{error}</div>}
         {success && <div className="success-banner">{success}</div>}
 
@@ -293,10 +289,10 @@ export default function EmergencyAccess() {
               <p className="card-title">Access Control</p>
               <div className="emergency-toggle-row">
                 <div>
-                  <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>
+                  <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
                     Emergency public profile
                   </p>
-                  <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
+                  <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
                     {accessEnabled
                       ? 'Enabled: emergency responders can view the limited profile.'
                       : 'Disabled: public access is blocked.'}
